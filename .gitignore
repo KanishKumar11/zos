@@ -36,3 +36,4 @@ pnpm-debug.log*
 .DS_Store
 *.pem
 .eslintcache
+config.bat
