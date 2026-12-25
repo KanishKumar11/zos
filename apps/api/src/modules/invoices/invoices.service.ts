@@ -50,7 +50,7 @@ import {
   normalizeStatus,
 } from './invoice.rules';
 import { Invoice, type InvoiceDocument } from './schemas/invoice.schema';
-import { renderInvoiceHtml } from './templates/invoice.template';
+import { invoicePdfOptions, renderInvoiceHtml } from './templates/invoice.template';
 
 /** Who is acting — controllers pass the JWT payload; internal callers (contracts, cron) may omit it. */
 export type InvoiceActor = { sub: string } | undefined;
@@ -991,6 +991,7 @@ export class InvoicesService {
           [settings.addressLine1, settings.addressLine2, settings.city, settings.state, settings.postalCode]
             .filter(Boolean)
             .join(', ') || undefined,
+        udyam: settings.udyam || undefined,
         gstin: settings.gstin,
         pan: settings.pan,
         state: settings.state || undefined,
@@ -1028,7 +1029,7 @@ export class InvoicesService {
         method: invoicePaymentMethodLabel(p.method) || undefined,
       })),
     });
-    const buffer = await this.pdf.renderPdf(html, { fitOnePage: true });
+    const buffer = await this.pdf.renderPdf(html, invoicePdfOptions(inv.number));
     try {
       const key = `invoices/${inv.number}.pdf`;
       await this.storage.putBuffer(key, buffer, 'application/pdf');

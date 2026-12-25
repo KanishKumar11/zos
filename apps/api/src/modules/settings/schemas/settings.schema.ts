@@ -21,6 +21,8 @@ export class Settings {
   @Prop() country?: string;
   @Prop() gstin?: string;
   @Prop() pan?: string;
+  /** Udyam (MSME) registration number, printed on invoices. The default also covers settings saved before this field existed. */
+  @Prop({ default: 'UDYAM-PB-01-0139055' }) udyam?: string;
   /** Per-day late deduction in paise (used by payroll). 0 disables. */
   @Prop({ type: Number, default: 0 }) lateDeductionPaisePerDay!: number;
   /** Payroll: working days with no attendance record count as unpaid. Off = only days marked ABSENT are unpaid. */

@@ -30,8 +30,10 @@ export class PdfService implements OnModuleDestroy {
    * `fitOnePage` shrinks a document that overflows A4 by only a little (down to
    * MIN_FIT_SCALE) so it prints on one page instead of stranding its last block
    * on page 2. Anything longer flows onto further pages at full size.
+   * `footerTemplate` replaces the default "Page x of y" footer. A template can set its own
+   * top margin with CSS `@page`.
    */
-  async renderPdf(html: string, opts: { fitOnePage?: boolean } = {}): Promise<Buffer> {
+  async renderPdf(html: string, opts: { fitOnePage?: boolean; footerTemplate?: string } = {}): Promise<Buffer> {
     const browser = await this.getBrowser();
     const page = await browser.newPage();
     try {
@@ -46,7 +48,9 @@ export class PdfService implements OnModuleDestroy {
         printBackground: true,
         displayHeaderFooter: true,
         headerTemplate: '<span></span>',
-        footerTemplate: '<div style="width:100%;font-size:9px;color:#9ca3af;text-align:center;font-family:\'Plus Jakarta Sans\',sans-serif;padding-bottom:6px">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>',
+        footerTemplate:
+          opts.footerTemplate ??
+          '<div style="width:100%;font-size:9px;color:#9ca3af;text-align:center;font-family:\'Plus Jakarta Sans\',sans-serif;padding-bottom:6px">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>',
         margin: { top: '0', right: '0', bottom: `${BOTTOM_MARGIN_MM}mm`, left: '0' },
         scale,
       });

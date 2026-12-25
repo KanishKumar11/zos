@@ -20,6 +20,13 @@ export const updateSettingsSchema = z.object({
   country: z.string().max(100).optional(),
   gstin: z.string().max(20).optional(),
   pan: z.string().max(20).optional(),
+  /** Udyam (MSME) registration number; blank hides it on invoices. */
+  udyam: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^(UDYAM-[A-Z]{2}-\d{2}-\d{7})?$/, 'Udyam number looks like UDYAM-PB-01-0123456')
+    .optional(),
   /** Payroll: count working days with no attendance record as unpaid (LOP). Off by default. */
   treatMissingAttendanceAsAbsent: z.boolean().optional(),
 });

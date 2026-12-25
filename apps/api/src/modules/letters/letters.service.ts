@@ -106,7 +106,7 @@ const fmtDate = (isoOrStr: string) => {
 export class LettersService {
   private loadLogo(): Buffer | null {
     try {
-      return fs.readFileSync(path.resolve(__dirname, '../../../../../../zlaark-brand-kit/png/logo_color.png'));
+      return fs.readFileSync(path.resolve(__dirname, '../../../../../../zlaark-brand-kit/png/logo_color_tm.png'));
     } catch {
       return null;
     }

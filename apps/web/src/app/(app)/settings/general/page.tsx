@@ -35,6 +35,7 @@ const TEXT_FIELDS = [
   'country',
   'gstin',
   'pan',
+  'udyam',
 ] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 
@@ -230,6 +231,7 @@ export default function GeneralSettingsPage() {
               {text('country', 'Country')}
               {text('gstin', 'GSTIN', { className: 'uppercase' })}
               {text('pan', 'PAN', { className: 'uppercase' })}
+              {text('udyam', 'Udyam registration number', { className: 'uppercase' })}
             </CardContent>
           </Card>
         </fieldset>
