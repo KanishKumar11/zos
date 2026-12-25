@@ -1,5 +1,5 @@
 # Web Dockerfile
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 RUN corepack enable && corepack prepare pnpm@9.7.0 --activate
 # Override any NODE_ENV build-arg so devDependencies (tsc, etc.) are installed
 ENV NODE_ENV=development
@@ -21,7 +21,7 @@ ENV NODE_ENV=production
 RUN pnpm --filter @agency/shared build
 RUN pnpm --filter @agency/web build
 
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 RUN corepack enable && corepack prepare pnpm@9.7.0 --activate
 WORKDIR /app
 ENV NODE_ENV=production
