@@ -2,7 +2,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import { AuditAction } from '@agency/shared';
 
@@ -149,8 +149,8 @@ export class IncomeService {
     });
   }
 
-  private buildFilter(q: IncomeSummaryQueryDto): FilterQuery<IncomeDocument> {
-    const filter: FilterQuery<IncomeDocument> = { deletedAt: { $exists: false } };
+  private buildFilter(q: IncomeSummaryQueryDto): QueryFilter<IncomeDocument> {
+    const filter: QueryFilter<IncomeDocument> = { deletedAt: { $exists: false } };
     if (q.category) filter.category = q.category;
     if (q.from || q.to) {
       const range: Record<string, Date> = {};

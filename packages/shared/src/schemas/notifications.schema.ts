@@ -7,7 +7,7 @@ import { objectIdSchema } from './common.schema';
 const announcementBaseSchema = z.object({
   title: z.string().min(2).max(200),
   body: z.string().min(2),
-  audienceType: z.nativeEnum(AudienceType).default(AudienceType.ALL),
+  audienceType: z.nativeEnum(AudienceType),
   /** DEPARTMENT → department ids, USERS → user ids. */
   audienceIds: z.array(objectIdSchema).optional(),
   /** ROLE audiences. */
@@ -15,7 +15,11 @@ const announcementBaseSchema = z.object({
   pinned: z.boolean().optional(),
 });
 
-export const createAnnouncementSchema = announcementBaseSchema.superRefine((v, ctx) => {
+export const createAnnouncementSchema = announcementBaseSchema.extend({
+  // Only on create: zod 4 applies defaults through .partial(), so on the base schema this
+  // would reset the audience to ALL on every edit that leaves audienceType out.
+  audienceType: z.nativeEnum(AudienceType).default(AudienceType.ALL),
+}).superRefine((v, ctx) => {
   if (v.audienceType === AudienceType.ROLE && !v.audienceRoles?.length) {
     ctx.addIssue({ code: 'custom', path: ['audienceRoles'], message: 'Choose at least one role' });
   }

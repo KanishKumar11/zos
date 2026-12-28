@@ -1,7 +1,7 @@
 // Repository for users — owns Mongoose access. Service layer never touches the model directly.
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import { User, type UserDocument } from './schemas/user.schema';
 
@@ -26,12 +26,12 @@ export class UsersRepository {
     return this.model.findByIdAndUpdate(id, patch, { new: true }).exec();
   }
 
-  count(filter: FilterQuery<UserDocument> = {}): Promise<number> {
+  count(filter: QueryFilter<UserDocument> = {}): Promise<number> {
     return this.model.countDocuments({ ...filter, deletedAt: { $exists: false } }).exec();
   }
 
   list(
-    filter: FilterQuery<UserDocument>,
+    filter: QueryFilter<UserDocument>,
     opts: { skip?: number; limit?: number; sort?: Record<string, 1 | -1> } = {},
   ): Promise<UserDocument[]> {
     return this.model

@@ -64,7 +64,7 @@ export const invoicePaymentMethodLabel = (method: string | undefined | null): st
 
 export const recordPaymentSchema = z.object({
   paidAt: isoDateSchema,
-  amountPaise: z.number({ invalid_type_error: 'Enter an amount' }).int().min(1, 'Enter an amount'),
+  amountPaise: z.number({ error: 'Enter an amount' }).int().min(1, 'Enter an amount'),
   reference: z.string().max(120).optional(),
   method: z.enum(INVOICE_PAYMENT_METHODS).optional(),
 });

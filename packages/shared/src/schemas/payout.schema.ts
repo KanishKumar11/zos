@@ -14,7 +14,7 @@ export const createPayoutSchema = z
     /** Optional — payments can belong to a project, a contract retainer, or neither (general bonus/advance). */
     projectId: optionalObjectIdSchema,
     contractId: optionalObjectIdSchema,
-    amountPaise: z.number({ invalid_type_error: 'Enter an amount' }).int().min(1, 'Enter an amount'),
+    amountPaise: z.number({ error: 'Enter an amount' }).int().min(1, 'Enter an amount'),
     currency: z.string().length(3).default('INR'),
     paidAt: ymd,
     method: z.nativeEnum(PayoutMethod).default(PayoutMethod.BANK),

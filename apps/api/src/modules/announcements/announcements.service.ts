@@ -1,7 +1,7 @@
 // AnnouncementsService — CRUD + audience fanout to notifications.
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import {
   AudienceType,
@@ -27,7 +27,7 @@ export class AnnouncementsService {
   ) {}
 
   /** Announcements this viewer is in the audience for (owner/admin see everything). */
-  private async audienceFilter(viewer: { sub: string; role: Role }): Promise<FilterQuery<AnnouncementDocument>> {
+  private async audienceFilter(viewer: { sub: string; role: Role }): Promise<QueryFilter<AnnouncementDocument>> {
     if (viewer.role === Role.OWNER || viewer.role === Role.ADMIN) return {};
     const me = await this.users.byId(viewer.sub);
     const uid = new Types.ObjectId(viewer.sub);
@@ -48,7 +48,7 @@ export class AnnouncementsService {
     const docs = await this.model.find(await this.audienceFilter(viewer)).sort({ pinned: -1, createdAt: -1 }).limit(200).exec();
     const isManager = viewer.role === Role.OWNER || viewer.role === Role.ADMIN;
     return docs.map((d) => {
-      const json = d.toJSON() as Record<string, unknown>;
+      const json = d.toJSON() as unknown as Record<string, unknown>;
       // Others only learn whether *they* have read it.
       return isManager
         ? { ...json, readCount: d.readBy.length }
@@ -120,7 +120,7 @@ export class AnnouncementsService {
     if (doc.audienceType === AudienceType.ROLE) {
       const recipients = new Set<string>();
       for (const role of doc.audienceRoles ?? []) {
-        const users = await this.users.list({ role }, { limit: 5000 });
+        const users = await this.users.list({ role: role as Role }, { limit: 5000 });
         users.filter(staff).forEach((u) => recipients.add(u.id));
       }
       return [...recipients];

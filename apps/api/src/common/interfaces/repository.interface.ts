@@ -1,11 +1,11 @@
 // Generic repository contract — all module repos implement this for DIP.
-import type { FilterQuery, UpdateQuery } from 'mongoose';
+import type { QueryFilter, UpdateQuery } from 'mongoose';
 
 export interface IRepository<T> {
   findById(id: string): Promise<T | null>;
-  findOne(filter: FilterQuery<T>): Promise<T | null>;
-  findMany(filter: FilterQuery<T>, opts?: FindManyOptions<T>): Promise<T[]>;
-  count(filter: FilterQuery<T>): Promise<number>;
+  findOne(filter: QueryFilter<T>): Promise<T | null>;
+  findMany(filter: QueryFilter<T>, opts?: FindManyOptions<T>): Promise<T[]>;
+  count(filter: QueryFilter<T>): Promise<number>;
   create(data: Partial<T>): Promise<T>;
   updateById(id: string, update: UpdateQuery<T>): Promise<T | null>;
   deleteById(id: string): Promise<boolean>;

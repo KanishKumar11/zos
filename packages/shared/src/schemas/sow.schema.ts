@@ -13,12 +13,12 @@ const clearable = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), schema.nullable().optional());
 
 const idField = (message: string) =>
-  z.string({ required_error: message, invalid_type_error: message }).regex(/^[a-f0-9]{24}$/i, message);
+  z.string({ error: message }).regex(/^[a-f0-9]{24}$/i, message);
 
 export const sowMilestoneInputSchema = z.object({
   title: z.string().trim().min(1, 'Name this milestone').max(160),
   amountPaise: z
-    .number({ required_error: 'Enter an amount', invalid_type_error: 'Enter an amount' })
+    .number({ error: 'Enter an amount' })
     .int()
     .min(0, 'Amount cannot be negative'),
   dueDate: blank(isoDateSchema),
@@ -33,7 +33,7 @@ const sowFields = z.object({
   title: z.string().trim().min(2, 'Give the SOW a title').max(200),
   description: z.string().max(20_000).optional(),
   totalValuePaise: z
-    .number({ required_error: 'Enter the total value', invalid_type_error: 'Enter the total value' })
+    .number({ error: 'Enter the total value' })
     .int()
     .min(0, 'Value cannot be negative'),
   currency: blank(z.string().trim().toUpperCase().length(3, 'Use a 3-letter currency code, e.g. INR')),

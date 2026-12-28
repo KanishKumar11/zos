@@ -13,7 +13,7 @@ const clearable = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), schema.nullable().optional());
 
 const clientIdField = z
-  .string({ required_error: 'Pick a client', invalid_type_error: 'Pick a client' })
+  .string({ error: 'Pick a client' })
   .regex(/^[a-f0-9]{24}$/i, 'Pick a client');
 
 export const contractMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Pick a month');
@@ -37,7 +37,7 @@ const contractFields = z.object({
   clientId: clientIdField,
   description: z.string().max(1000).optional(),
   monthlyAmountPaise: z
-    .number({ required_error: 'Enter the monthly amount', invalid_type_error: 'Enter the monthly amount' })
+    .number({ error: 'Enter the monthly amount' })
     .int()
     .min(0, 'Amount cannot be negative'),
   currency: blank(z.string().trim().toUpperCase().length(3, 'Use a 3-letter currency code, e.g. INR')),

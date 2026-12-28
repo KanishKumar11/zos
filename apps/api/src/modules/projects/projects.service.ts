@@ -3,7 +3,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import {
   AuditAction,
@@ -65,7 +65,7 @@ export class ProjectsService {
   async list(q: ListProjectsQuery, viewer: Actor): Promise<Paginated<ProjectDocument>> {
     const page = q.page ?? 1;
     const pageSize = q.pageSize ?? 20;
-    const filter: FilterQuery<ProjectDocument> = { deletedAt: { $exists: false } };
+    const filter: QueryFilter<ProjectDocument> = { deletedAt: { $exists: false } };
     if (q.status) filter.status = q.status;
     if (q.clientId && viewer.role === Role.OWNER) filter.clientId = new Types.ObjectId(q.clientId);
     if (q.q) {
@@ -451,7 +451,7 @@ export class ProjectsService {
     { userId: string; projects: { projectId: string; name: string; code: string; role: string }[] }[]
   > {
     const projects = await this.model
-      .find({ deletedAt: { $exists: false }, status: { $ne: 'COMPLETED' } })
+      .find({ deletedAt: { $exists: false }, status: { $ne: ProjectStatus.COMPLETED } })
       .select('name code members')
       .exec();
     const map = new Map<string, { userId: string; projects: { projectId: string; name: string; code: string; role: string }[] }>();

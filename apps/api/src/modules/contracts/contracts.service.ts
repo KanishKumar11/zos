@@ -85,7 +85,7 @@ export class ContractsService {
     const flMap = new Map(fls.map((f) => [f.id as string, f]));
 
     return docs.map((d) => {
-      const json = d.toJSON() as Record<string, unknown>;
+      const json = d.toJSON() as unknown as Record<string, unknown>;
       const populatedMembers = (d.members ?? []).map((m) => {
         const u = userMap.get(m.userId.toString());
         return {

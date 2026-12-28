@@ -2,7 +2,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import {
   EVENT_NAMES,
@@ -37,7 +37,7 @@ export class TasksService {
   // -- tasks ---------------------------------------------------------------
 
   async list(q: ListTasksQuery, viewer: { sub: string; role: Role }): Promise<TaskDocument[]> {
-    const filter: FilterQuery<TaskDocument> = { deletedAt: { $exists: false } };
+    const filter: QueryFilter<TaskDocument> = { deletedAt: { $exists: false } };
     if (q.projectId) {
       await this.projects.byId(q.projectId, viewer); // membership check side-effect
       filter.projectId = new Types.ObjectId(q.projectId);
@@ -181,7 +181,7 @@ export class TasksService {
   // -- time entries --------------------------------------------------------
 
   myTimeEntries(userId: string, dateRange?: { from: string; to: string }): Promise<TimeEntryDocument[]> {
-    const filter: FilterQuery<TimeEntryDocument> = { userId };
+    const filter: QueryFilter<TimeEntryDocument> = { userId };
     if (dateRange) filter.date = { $gte: dateRange.from, $lte: dateRange.to };
     return this.time.find(filter).sort({ date: -1 }).exec();
   }
@@ -194,6 +194,8 @@ export class TasksService {
     if (input.taskId) await this.byId(input.taskId, actor);
     return this.time.create({
       ...input,
+      // Stored as a string; Mongoose casts the parsed date.
+      date: input.date as unknown as string,
       userId: new Types.ObjectId(actor.sub),
       projectId: new Types.ObjectId(input.projectId),
       taskId: input.taskId ? new Types.ObjectId(input.taskId) : undefined,

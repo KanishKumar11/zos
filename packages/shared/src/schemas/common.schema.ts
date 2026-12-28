@@ -14,8 +14,8 @@ export const objectIdSchema = z
  */
 export const optionalObjectIdSchema = z
   .union([objectIdSchema, z.literal('')])
-  .optional()
-  .transform((v) => (v === '' ? undefined : v));
+  .transform((v) => (v === '' ? undefined : v))
+  .optional();
 
 /** ISO 8601 date string, coerced to Date. */
 export const isoDateSchema = z.coerce.date();

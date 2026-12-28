@@ -37,7 +37,7 @@ export class ClientsController {
     const clients = await this.clients.list(search);
     if (withStats !== '1') return clients;
     const stats = await this.clients.stats(clients.map((c) => c._id as Types.ObjectId));
-    return clients.map((c) => ({ ...(c.toJSON() as Record<string, unknown>), stats: stats[c.id] ?? null }));
+    return clients.map((c) => ({ ...(c.toJSON() as unknown as Record<string, unknown>), stats: stats[c.id] ?? null }));
   }
   @Get('clients/:id')
   byId(@Param('id', ObjectIdPipe) id: string) {

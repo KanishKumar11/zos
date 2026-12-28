@@ -5,7 +5,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import { AuditAction } from '@agency/shared';
 
@@ -311,8 +311,8 @@ export class ExpensesService {
     return doc;
   }
 
-  private async buildFilter(q: ExpenseSummaryQueryDto): Promise<FilterQuery<ExpenseDocument>> {
-    const filter: FilterQuery<ExpenseDocument> = { deletedAt: { $exists: false } };
+  private async buildFilter(q: ExpenseSummaryQueryDto): Promise<QueryFilter<ExpenseDocument>> {
+    const filter: QueryFilter<ExpenseDocument> = { deletedAt: { $exists: false } };
     if (q.category) filter.category = q.category;
     if (q.contributorId) filter['contributions.userId'] = new Types.ObjectId(q.contributorId);
     if (q.projectId) filter.projectId = new Types.ObjectId(q.projectId);
@@ -334,7 +334,7 @@ export class ExpensesService {
     return filter;
   }
 
-  private async totals(filter: FilterQuery<ExpenseDocument>): Promise<Totals> {
+  private async totals(filter: QueryFilter<ExpenseDocument>): Promise<Totals> {
     const [row] = await this.model
       .aggregate<{ grossPaise: number; netPaise: number; count: number }>([
         { $match: filter },

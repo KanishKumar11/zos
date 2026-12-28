@@ -62,7 +62,7 @@ export class FreelancersService {
       const agreedPaise = (a?.agreedPaise ?? 0) + legacyAgreed;
       const paidPaise = p?.paidPaise ?? 0;
       return {
-        ...(d.toJSON() as Record<string, unknown>),
+        ...(d.toJSON() as unknown as Record<string, unknown>),
         projectCount: a?.projects ?? 0,
         agreedPaise,
         paidPaise,
@@ -75,7 +75,7 @@ export class FreelancersService {
   async byId(id: string) {
     const doc = await this.byIdOrThrow(id);
     const balances = await this.payoutsSvc.payeeBalances(PayeeType.FREELANCER, id);
-    return { ...(doc.toJSON() as Record<string, unknown>), balances };
+    return { ...(doc.toJSON() as unknown as Record<string, unknown>), balances };
   }
 
   async create(input: FreelancerInput, actorId: string) {

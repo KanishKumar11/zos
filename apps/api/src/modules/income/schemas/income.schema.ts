@@ -1,6 +1,6 @@
 // Income schema — tracks non-client revenue (affiliate payouts, referrals, misc income).
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { type HydratedDocument, Schema as MS } from 'mongoose';
+import { type HydratedDocument, Schema as MS, type Types } from 'mongoose';
 
 export enum IncomeCategory {
   AFFILIATE = 'AFFILIATE',
@@ -21,7 +21,7 @@ export class Income {
   @Prop() source?: string;
   @Prop() receiptRef?: string;
   @Prop({ default: 'INR' }) currency!: string;
-  @Prop({ type: MS.Types.ObjectId, ref: 'User' }) addedBy?: MS.Types.ObjectId;
+  @Prop({ type: MS.Types.ObjectId, ref: 'User' }) addedBy?: Types.ObjectId;
   @Prop({ type: Date }) deletedAt?: Date;
 }
 

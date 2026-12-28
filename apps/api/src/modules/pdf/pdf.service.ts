@@ -1,7 +1,7 @@
 // PdfService — Puppeteer-backed HTML→PDF renderer used by payslips, invoices, SOW.
 // Browser is launched lazily on first render and reused across requests for performance.
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
+import type { Browser, Page } from 'puppeteer-core';
 
 const PX_PER_MM = 96 / 25.4;
 const A4_WIDTH_PX = Math.round(210 * PX_PER_MM);
@@ -18,10 +18,13 @@ export class PdfService implements OnModuleDestroy {
   private async getBrowser(): Promise<Browser> {
     if (this.browser && this.browser.connected) return this.browser;
     const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
-    this.browser = await puppeteer.launch({
+    // Loaded here, not at the top: puppeteer-core is ESM-only and Jest can't load that.
+    const { launch } = await import('puppeteer-core');
+    this.browser = await launch({
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-      ...(executablePath ? { executablePath } : {}),
+      // puppeteer-core ships no browser: without an explicit path, use the installed Chrome.
+      ...(executablePath ? { executablePath } : { channel: 'chrome' as const }),
     });
     return this.browser;
   }

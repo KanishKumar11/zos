@@ -16,6 +16,7 @@ import {
   type RegisterProjectFileInput,
   type UpdateProjectFileInput,
   type UpdateProjectUpdateInput,
+  UserStatus,
 } from '@agency/shared';
 
 import { ErrorCodes } from '@/common/constants/error-codes';
@@ -182,7 +183,7 @@ export class CollabService {
       })
       .sort({ createdAt: -1 })
       .exec();
-    const uploaders = await this.users.find({ _id: { $in: docs.map((d) => d.uploadedBy).filter(Boolean) } }).select('name').exec();
+    const uploaders = await this.users.find({ _id: { $in: docs.flatMap((d) => d.uploadedBy ?? []) } }).select('name').exec();
     const names = new Map(uploaders.map((u) => [u.id as string, u.name]));
     return docs.map((d) => ({ ...this.presentFile(d), uploadedByName: d.uploadedBy ? names.get(d.uploadedBy.toString()) : undefined }));
   }
@@ -303,7 +304,7 @@ export class CollabService {
   private async notifyClient(project: ProjectDocument, title: string) {
     if (!project.clientId || project.portalVisible === false) return;
     const clientUsers = await this.users
-      .find({ role: Role.CLIENT, clientId: project.clientId, status: 'ACTIVE', deletedAt: { $exists: false } })
+      .find({ role: Role.CLIENT, clientId: project.clientId, status: UserStatus.ACTIVE, deletedAt: { $exists: false } })
       .select('_id')
       .exec();
     for (const u of clientUsers) {

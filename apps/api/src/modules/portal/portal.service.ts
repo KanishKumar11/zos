@@ -4,7 +4,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
-import { InvoiceStatus, ProjectMemberRole, Role } from '@agency/shared';
+import { InvoiceStatus, ProjectMemberRole, Role, UserStatus } from '@agency/shared';
 
 import { ErrorCodes } from '@/common/constants/error-codes';
 
@@ -45,7 +45,7 @@ export class PortalService {
       this.users.findById(userId).select('name email phone title').exec(),
       this.clients.findById(clientId).select('name').exec(),
       this.users
-        .find({ role: Role.CLIENT, clientId: new Types.ObjectId(clientId), deletedAt: { $exists: false }, status: 'ACTIVE' })
+        .find({ role: Role.CLIENT, clientId: new Types.ObjectId(clientId), deletedAt: { $exists: false }, status: UserStatus.ACTIVE })
         .select('name email title')
         .exec(),
     ]);

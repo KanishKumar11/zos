@@ -11,7 +11,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import {
   AuditAction,
@@ -249,9 +249,9 @@ export class InvoicesService {
     };
   }
 
-  private async buildFilter(q: ListInvoicesQuery): Promise<FilterQuery<InvoiceDocument>> {
-    const filter: FilterQuery<InvoiceDocument> = { deletedAt: { $exists: false } };
-    const and: FilterQuery<InvoiceDocument>[] = [];
+  private async buildFilter(q: ListInvoicesQuery): Promise<QueryFilter<InvoiceDocument>> {
+    const filter: QueryFilter<InvoiceDocument> = { deletedAt: { $exists: false } };
+    const and: QueryFilter<InvoiceDocument>[] = [];
 
     switch (q.status) {
       case undefined:

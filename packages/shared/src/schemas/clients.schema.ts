@@ -56,7 +56,7 @@ const opportunityFields = z.object({
   prospectName: blank(z.string().trim().min(2, 'Enter the company name').max(200)),
   title: z.string().trim().min(2, 'Give the deal a name').max(200),
   valuePaise: z
-    .number({ required_error: 'Enter the deal value', invalid_type_error: 'Enter the deal value' })
+    .number({ error: 'Enter the deal value' })
     .int()
     .min(0, 'Value cannot be negative'),
   currency: blank(z.string().trim().toUpperCase().length(3)),

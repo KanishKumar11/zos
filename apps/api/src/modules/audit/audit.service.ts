@@ -2,7 +2,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import { AuditAction, EVENT_NAMES, Role } from '@agency/shared';
 
@@ -70,7 +70,7 @@ export class AuditService {
     viewerRole: Role = Role.OWNER,
   ): Promise<Paginated<Record<string, unknown>>> {
     // Non-owners never get money entries; the rest are redacted by presentAuditEntry below.
-    const query: FilterQuery<AuditLogDocument> = viewerRole === Role.OWNER ? {} : nonOwnerExclusion();
+    const query: QueryFilter<AuditLogDocument> = viewerRole === Role.OWNER ? {} : nonOwnerExclusion();
     // Entity names were written in mixed case over time ("Invoice" vs "invoice") — match either.
     if (filter.entity) query.entity = new RegExp(`^${escapeRe(filter.entity)}$`, 'i');
     if (filter.entityId) query.entityId = filter.entityId;

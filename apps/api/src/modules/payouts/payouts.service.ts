@@ -5,7 +5,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnApplicationBootstrap } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, Model, Types } from 'mongoose';
+import { type QueryFilter, Model, Types } from 'mongoose';
 
 import {
   AuditAction,
@@ -281,8 +281,8 @@ export class PayoutsService implements OnApplicationBootstrap {
     };
   }
 
-  private async buildFilter(q: ListPayoutsQuery): Promise<FilterQuery<PayoutDocument>> {
-    const filter: FilterQuery<PayoutDocument> = { deletedAt: { $exists: false } };
+  private async buildFilter(q: ListPayoutsQuery): Promise<QueryFilter<PayoutDocument>> {
+    const filter: QueryFilter<PayoutDocument> = { deletedAt: { $exists: false } };
     if (q.payeeType) filter.payeeType = q.payeeType;
     if (q.userId) filter.userId = new Types.ObjectId(q.userId);
     if (q.freelancerId) filter.freelancerId = new Types.ObjectId(q.freelancerId);
@@ -764,7 +764,7 @@ export class PayoutsService implements OnApplicationBootstrap {
     return { agreedPaise, paidPaise };
   }
 
-  private async total(match: FilterQuery<PayoutDocument>): Promise<number> {
+  private async total(match: QueryFilter<PayoutDocument>): Promise<number> {
     const [r] = await this.model.aggregate<{ amountPaise: number }>([
       { $match: { ...match, deletedAt: { $exists: false } } },
       { $group: { _id: null, amountPaise: { $sum: '$amountPaise' } } },
@@ -773,7 +773,7 @@ export class PayoutsService implements OnApplicationBootstrap {
   }
 
   /** Sum payouts grouped by the given keys; map key is the joined key values (payeeType:id or projectId or contractId). */
-  private async sumBy(match: FilterQuery<PayoutDocument>, keys: ('payeeType' | 'userId' | 'freelancerId' | 'projectId' | 'contractId')[]) {
+  private async sumBy(match: QueryFilter<PayoutDocument>, keys: ('payeeType' | 'userId' | 'freelancerId' | 'projectId' | 'contractId')[]) {
     const id = Object.fromEntries(keys.map((k) => [k, `$${k}`]));
     const rows = await this.model.aggregate<{ _id: Record<string, unknown>; amountPaise: number; count: number; last: Date }>([
       { $match: { ...match, deletedAt: { $exists: false } } },

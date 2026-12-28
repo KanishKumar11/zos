@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
-import { InvoiceStatus, LeaveStatus, TaskStatus } from '@agency/shared';
+import { InvoiceStatus, LeaveStatus, PayrollStatus, ProjectStatus, TaskStatus } from '@agency/shared';
 
 import { Client, type ClientDocument } from '../clients/schemas/client.schema';
 import { Expense, type ExpenseDocument } from '../expenses/schemas/expense.schema';
@@ -99,7 +99,7 @@ export class DashboardService {
   }
 
   private async payrollCost(monthFilter: Record<string, unknown>) {
-    const runIds = await this.runs.find({ status: { $in: ['FINALIZED', 'PAID'] }, month: monthFilter }).distinct('_id').exec();
+    const runIds = await this.runs.find({ status: { $in: [PayrollStatus.FINALIZED, PayrollStatus.PAID] }, month: monthFilter }).distinct('_id').exec();
     if (runIds.length === 0) return 0;
     return this.sum(this.payslips, [{ $match: { runId: { $in: runIds } } }, { $project: { v: PAYSLIP_COST_EXPR } }]);
   }
@@ -160,7 +160,7 @@ export class DashboardService {
       iMonth,
       iFY,
     ] = await Promise.all([
-      this.projects.countDocuments({ deletedAt: { $exists: false }, status: 'ACTIVE' }),
+      this.projects.countDocuments({ deletedAt: { $exists: false }, status: ProjectStatus.ACTIVE }),
       this.sows.countDocuments({ deletedAt: { $exists: false }, signedAt: { $exists: true } }),
       this.invoices
         .aggregate([
@@ -168,7 +168,7 @@ export class DashboardService {
           { $group: { _id: '$status', total: { $sum: '$totalPaise' }, paid: { $sum: '$paidPaise' }, count: { $sum: 1 } } },
         ])
         .exec(),
-      this.runs.findOne({ status: { $in: ['FINALIZED', 'PAID'] } }).sort({ month: -1 }).exec(),
+      this.runs.findOne({ status: { $in: [PayrollStatus.FINALIZED, PayrollStatus.PAID] } }).sort({ month: -1 }).exec(),
       this.revenue(monthStart, monthEnd),
       this.revenue(fyStart),
       this.payrollCost({ $eq: currentMonth }),
@@ -248,7 +248,7 @@ export class DashboardService {
       }),
       // Only released pay (finalized/paid runs) — drafts can still change.
       this.runs
-        .find({ status: { $in: ['FINALIZED', 'PAID'] } })
+        .find({ status: { $in: [PayrollStatus.FINALIZED, PayrollStatus.PAID] } })
         .distinct('_id')
         .exec()
         .then((runIds) =>
@@ -269,7 +269,7 @@ export class DashboardService {
     const startDate = new Date(`${months[0]}-01T00:00:00+05:30`);
     const byMonth = (field: string) => ({ $dateToString: { format: '%Y-%m', date: field, timezone: TZ } });
 
-    const runIds = await this.runs.find({ status: { $in: ['FINALIZED', 'PAID'] }, month: { $gte: months[0] } }).distinct('_id').exec();
+    const runIds = await this.runs.find({ status: { $in: [PayrollStatus.FINALIZED, PayrollStatus.PAID] }, month: { $gte: months[0] } }).distinct('_id').exec();
     const [revenueAgg, payrollAgg, expenseAgg, payoutAgg, incomeAgg] = await Promise.all([
       this.invoices
         .aggregate<{ _id: string; v: number }>([
@@ -351,7 +351,7 @@ export class DashboardService {
 
     const [allUsers, currentRun] = await Promise.all([
       this.users.find({ deletedAt: { $exists: false }, dateOfBirth: { $exists: true } }, { name: 1, dateOfBirth: 1 }).lean().exec(),
-      this.runs.findOne({ month: currentMonthStr, status: { $in: ['FINALIZED', 'PAID'] } }).lean().exec(),
+      this.runs.findOne({ month: currentMonthStr, status: { $in: [PayrollStatus.FINALIZED, PayrollStatus.PAID] } }).lean().exec(),
     ]);
 
     // Birthdays within next 7 days (including today)
@@ -482,7 +482,13 @@ export class DashboardService {
 
   /** Live projects with the numbers behind their health rings (billed, collected, paid out). */
   private async projectHealth() {
-    const live = ['PLANNING', 'ACTIVE', 'IN_PROGRESS', 'REVIEW', 'ON_HOLD'];
+    const live = [
+      ProjectStatus.PLANNING,
+      ProjectStatus.ACTIVE,
+      ProjectStatus.IN_PROGRESS,
+      ProjectStatus.REVIEW,
+      ProjectStatus.ON_HOLD,
+    ];
     const projects = await this.projects
       .find({ deletedAt: { $exists: false }, status: { $in: live } })
       .select('name code status startDate endDate clientId clientBudgetPaise currency members.amountPaise freelancers.agreedPaise')
@@ -503,7 +509,7 @@ export class DashboardService {
         ])
         .exec(),
       this.clients
-        .find({ _id: { $in: projects.map((p) => p.clientId).filter(Boolean) } })
+        .find({ _id: { $in: projects.flatMap((p) => p.clientId ?? []) } })
         .select('name')
         .lean()
         .exec(),
